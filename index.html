@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#e8a020"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>CoilBill — Coil Billing Manager</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #13161e;
+  --bg3: #1a1e2a;
+  --border: #252a38;
+  --accent: #e8a020;
+  --accent2: #f5c842;
+  --green: #22c55e;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --card: #161923;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.logo span { color: var(--text); }
+
+/* ── NAV TABS ── */
+.nav-tabs {
+  display: flex;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  padding: 12px 20px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn:hover:not(.active) { color: var(--text); }
+
+/* ── PAGES ── */
+.page { display: none; padding: 16px; max-width: 900px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ── SECTION HEADERS ── */
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.card-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+/* ── FORM GRID ── */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: var(--muted);
+}
+input, select {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color .2s;
+  width: 100%;
+}
+input:focus, select:focus { border-color: var(--accent); }
+input[type="date"] { color-scheme: dark; }
+select option { background: var(--bg3); }
+
+/* ── LINE ITEMS TABLE ── */
+.line-items-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1fr 1fr 1fr 40px;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--bg3);
+  border-radius: 6px 6px 0 0;
+  border: 1px solid var(--border);
+  border-bottom: none;
+}
+.li-col {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--muted);
+}
+.line-item-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.2fr 1fr 1fr 1fr 1fr 40px;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: none;
+  align-items: center;
+  transition: background .15s;
+}
+.line-item-row:hover { background: var(--bg3); }
+.line-item-row:last-child { border-radius: 0 0 6px 6px; }
+.line-item-row input {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.remove-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--red);
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+}
+.remove-btn:hover { background: var(--red); color: white; border-color: var(--red); }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary { background: var(--accent); color: #0d0f14; }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-ghost { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: transparent; color: var(--red); border: 1px solid var(--red); }
+.btn-danger:hover { background: var(--red); color: white; }
+.btn-green { background: var(--green); color: #0d0f14; }
+.btn-sm { padding: 6px 12px; font-size: 11px; }
+
+.actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+/* ── RESULTS ── */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+.stat-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ── RESULTS TABLE ── */
+.results-table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+thead tr { background: var(--bg3); }
+thead th {
+  padding: 10px 12px;
+  text-align: right;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--muted);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+thead th:first-child { text-align: left; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+tbody tr:hover { background: var(--bg3); }
+tbody td {
+  padding: 10px 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+tbody td:first-child { text-align: left; }
+.highlight-col { color: var(--accent); font-weight: 600; }
+.total-row { background: var(--bg3) !important; font-weight: 600; }
+.total-row td { border-top: 1px solid var(--accent); color: var(--accent); }
+
+/* ── BATCH LIST ── */
+.batch-list { display: flex; flex-direction: column; gap: 10px; }
+.batch-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.batch-card:hover { border-color: var(--accent); transform: translateX(3px); }
+.batch-id-badge {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  color: var(--accent);
+  min-width: 80px;
+}
+.batch-meta { flex: 1; }
+.batch-meta-date { font-size: 12px; color: var(--muted); }
+.batch-meta-items { font-size: 13px; font-weight: 500; margin-top: 2px; }
+.batch-arrow { color: var(--muted); font-size: 18px; }
+.badge {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ── SEARCH ── */
+.search-wrap { position: relative; margin-bottom: 16px; }
+.search-wrap input { padding-left: 36px; }
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--muted);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.75);
+  z-index: 200;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 960px;
+  padding: 20px;
+  margin: auto;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.modal-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+.close-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all .2s;
+}
+.close-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* ── PRINT ── */
+@media print {
+  header, .nav-tabs, .actions-row, .btn, .modal-header .close-btn { display: none !important; }
+  body { background: white; color: black; }
+  .modal { border: none; }
+  table { font-size: 10px; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid.cols3 { grid-template-columns: 1fr 1fr; }
+  .results-grid { grid-template-columns: 1fr 1fr; }
+  .line-items-header, .line-item-row {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr 40px;
+  }
+  .li-col:nth-child(3),
+  .li-col:nth-child(4),
+  .line-item-row > input:nth-child(3),
+  .line-item-row > input:nth-child(4) { display: none; }
+  .logo { font-size: 22px; }
+}
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--green);
+  color: #0d0f14;
+  padding: 10px 22px;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 13px;
+  z-index: 999;
+  transition: transform .3s cubic-bezier(.175,.885,.32,1.275);
+  pointer-events: none;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Coil<span>Bill</span></div>
+  <div style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace">v1.0 PWA</div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('new-entry')">＋ New Entry</button>
+  <button class="tab-btn" onclick="showTab('batches')">📦 Batches</button>
+</div>
+
+<!-- ═══════════════ NEW ENTRY PAGE ═══════════════ -->
+<div id="new-entry" class="page active">
+
+  <div class="card">
+    <div class="section-title">Batch Info</div>
+    <div class="form-grid cols3">
+      <div class="form-group">
+        <label>Batch ID</label>
+        <input type="text" id="batchId" placeholder="e.g. B-2024-001"/>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="batchDate"/>
+      </div>
+      <div class="form-group">
+        <label>Transport Charges (₹)</label>
+        <input type="number" id="transport" placeholder="0.00" min="0" step="0.01"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINE ITEMS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="section-title" style="margin-bottom:0">Line Items</div>
+      <button class="btn btn-ghost btn-sm" onclick="addLineItem()">+ Add Row</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <div class="line-items-header" id="liHeader">
+        <div class="li-col">Color</div>
+        <div class="li-col">Thickness (mm)</div>
+        <div class="li-col">Rate (₹/kg)</div>
+        <div class="li-col">Length (m)</div>
+        <div class="li-col">Weight (kg)</div>
+        <div class="li-col">Loading (₹)</div>
+        <div class="li-col">Subtotal</div>
+        <div class="li-col"></div>
+      </div>
+      <div id="lineItemsContainer"></div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn btn-ghost btn-sm" onclick="addLineItem()">+ Add Row</button>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="card" id="liveSummary" style="display:none">
+    <div class="section-title">Live Preview</div>
+    <div class="results-grid" id="previewStats"></div>
+  </div>
+
+  <div class="actions-row">
+    <button class="btn btn-primary" onclick="calculateAndSave()">⚡ Calculate & Save</button>
+    <button class="btn btn-ghost" onclick="clearForm()">✕ Clear</button>
+  </div>
+</div>
+
+<!-- ═══════════════ BATCHES PAGE ═══════════════ -->
+<div id="batches" class="page">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search by Batch ID, color…" oninput="renderBatchList()"/>
+  </div>
+  <div class="section-title">Saved Batches</div>
+  <div id="batchList" class="batch-list"></div>
+</div>
+
+<!-- ═══════════════ MODAL: BATCH DETAIL ═══════════════ -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Batch Detail</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-ghost btn-sm" onclick="printModal()">🖨 Print</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBatch()">🗑 Delete</button>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div id="toast">Saved successfully!</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let lineItems = [];
+let currentBatchKey = null;
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Set today's date
+  document.getElementById('batchDate').value = new Date().toISOString().split('T')[0];
+  // Start with 3 rows
+  addLineItem(); addLineItem(); addLineItem();
+  renderBatchList();
+  // Register SW
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+});
+
+// ═══════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'batches') renderBatchList();
+}
+
+// ═══════════════════════════════════════════════
+//  LINE ITEMS
+// ═══════════════════════════════════════════════
+function addLineItem() {
+  const id = Date.now() + Math.random();
+  lineItems.push({ id, color:'', thickness:'', rate:'', length:'', weight:'', loading:'' });
+  renderLineItems();
+}
+
+function removeLineItem(id) {
+  lineItems = lineItems.filter(li => li.id !== id);
+  renderLineItems();
+}
+
+function renderLineItems() {
+  const container = document.getElementById('lineItemsContainer');
+  if (lineItems.length === 0) {
+    container.innerHTML = `<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No line items. Click "+ Add Row" to begin.</div>`;
+    updateLivePreview();
+    return;
+  }
+  container.innerHTML = lineItems.map((li, i) => `
+    <div class="line-item-row" id="row-${li.id}">
+      <input type="text"   placeholder="Color"     value="${li.color}"     oninput="updateLI('${li.id}','color',this.value)"/>
+      <input type="number" placeholder="mm"        value="${li.thickness}" oninput="updateLI('${li.id}','thickness',this.value)" min="0" step="0.01"/>
+      <input type="number" placeholder="₹/kg"      value="${li.rate}"      oninput="updateLI('${li.id}','rate',this.value)" min="0" step="0.01"/>
+      <input type="number" placeholder="meters"    value="${li.length}"    oninput="updateLI('${li.id}','length',this.value)" min="0" step="0.01"/>
+      <input type="number" placeholder="kg"        value="${li.weight}"    oninput="updateLI('${li.id}','weight',this.value)" min="0" step="0.01"/>
+      <input type="number" placeholder="₹"         value="${li.loading}"   oninput="updateLI('${li.id}','loading',this.value)" min="0" step="0.01"/>
+      <div style="font-family:'IBM Plex Mono';font-size:12px;color:var(--accent);text-align:right;padding-right:4px">
+        ${calcSubtotal(li)}
+      </div>
+      <button class="remove-btn" onclick="removeLineItem('${li.id}')">✕</button>
+    </div>
+  `).join('');
+  updateLivePreview();
+}
+
+function updateLI(id, field, value) {
+  const li = lineItems.find(l => l.id == id);
+  if (li) { li[field] = value; updateLivePreview(); }
+  // Update subtotal cell live
+  const row = document.getElementById(`row-${id}`);
+  if (row) {
+    row.children[6].textContent = calcSubtotal(li);
+  }
+}
+
+function calcSubtotal(li) {
+  const rate = parseFloat(li.rate) || 0;
+  const weight = parseFloat(li.weight) || 0;
+  const loading = parseFloat(li.loading) || 0;
+  const sub = rate * weight + loading;
+  return sub > 0 ? `₹${fmt(sub)}` : '—';
+}
+
+function updateLivePreview() {
+  const transport = parseFloat(document.getElementById('transport').value) || 0;
+  const totals = computeTotals(transport);
+  const el = document.getElementById('liveSummary');
+  if (totals.totalWeight === 0) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  document.getElementById('previewStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-value">${fmt(totals.totalWeight)}</div>
+      <div class="stat-label">Total Weight (kg)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">${fmt(totals.totalLength)}</div>
+      <div class="stat-label">Total Length (m)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">₹${fmt(totals.grandTotal)}</div>
+      <div class="stat-label">Grand Total</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+//  CALCULATIONS
+// ═══════════════════════════════════════════════
+function computeTotals(transport) {
+  const rows = lineItems.map(li => ({
+    ...li,
+    rateN:    parseFloat(li.rate)      || 0,
+    lengthN:  parseFloat(li.length)    || 0,
+    weightN:  parseFloat(li.weight)    || 0,
+    loadingN: parseFloat(li.loading)   || 0,
+  }));
+
+  const totalWeight = rows.reduce((s, r) => s + r.weightN, 0);
+  const totalLength = rows.reduce((s, r) => s + r.lengthN, 0);
+  const totalLoading = rows.reduce((s, r) => s + r.loadingN, 0);
+
+  // Spread transport proportionally by weight
+  const computed = rows.map(r => {
+    const baseAmount   = r.rateN * r.weightN;
+    const transportShare = totalWeight > 0 ? (r.weightN / totalWeight) * transport : 0;
+    const totalAmount  = baseAmount + r.loadingN + transportShare;
+
+    // Running meter weight = weight / length (kg per meter)
+    const rmWeight     = r.lengthN > 0 ? r.weightN / r.lengthN : 0;
+    // Running ft weight  = weight / (length * 3.28084) (kg per ft)
+    const lengthFt     = r.lengthN * 3.28084;
+    const rfWeight     = lengthFt > 0 ? r.weightN / lengthFt : 0;
+
+    // Final running ft rate = total amount / length in ft
+    const finalRftRate = lengthFt > 0 ? totalAmount / lengthFt : 0;
+
+    return {
+      ...r,
+      transportShare,
+      baseAmount,
+      totalAmount,
+      rmWeight,
+      rfWeight,
+      finalRftRate,
+      lengthFt,
+    };
+  });
+
+  const grandTotal = computed.reduce((s, r) => s + r.totalAmount, 0);
+
+  return { computed, totalWeight, totalLength, grandTotal, transport, totalLoading };
+}
+
+// ═══════════════════════════════════════════════
+//  SAVE
+// ═══════════════════════════════════════════════
+function calculateAndSave() {
+  const batchId   = document.getElementById('batchId').value.trim();
+  const batchDate = document.getElementById('batchDate').value;
+  const transport = parseFloat(document.getElementById('transport').value) || 0;
+
+  if (!batchId) { alert('Please enter a Batch ID'); return; }
+  if (lineItems.length === 0) { alert('Please add at least one line item'); return; }
+
+  const { computed, totalWeight, totalLength, grandTotal } = computeTotals(transport);
+
+  const record = {
+    batchId,
+    batchDate,
+    transport,
+    lineItems: computed,
+    totalWeight,
+    totalLength,
+    grandTotal,
+    savedAt: new Date().toISOString(),
+  };
+
+  const key = `coilbill_${batchId}_${Date.now()}`;
+  localStorage.setItem(key, JSON.stringify(record));
+
+  showToast('✅ Batch saved successfully!');
+  showResultModal(record, key);
+}
+
+// ═══════════════════════════════════════════════
+//  MODAL DISPLAY
+// ═══════════════════════════════════════════════
+function showResultModal(record, key) {
+  currentBatchKey = key;
+  document.getElementById('modalTitle').textContent = `BATCH: ${record.batchId}`;
+  document.getElementById('modalContent').innerHTML = buildModalHTML(record);
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function buildModalHTML(record) {
+  const r = record;
+  const totalTransportShare = r.lineItems.reduce((s, li) => s + li.transportShare, 0);
+
+  let rows = r.lineItems.map(li => `
+    <tr>
+      <td>${li.color || '—'}</td>
+      <td>${li.thickness || '—'}</td>
+      <td style="text-align:right">${fmt(li.weightN)}</td>
+      <td style="text-align:right">${fmt(li.lengthN)}</td>
+      <td style="text-align:right">${fmt(li.lengthFt)}</td>
+      <td style="text-align:right">₹${fmt(li.rateN)}</td>
+      <td style="text-align:right">₹${fmt(li.loadingN)}</td>
+      <td style="text-align:right">₹${fmt(li.transportShare)}</td>
+      <td style="text-align:right">${fmt(li.rmWeight)}</td>
+      <td style="text-align:right">${fmt(li.rfWeight)}</td>
+      <td class="highlight-col" style="text-align:right">₹${fmt(li.finalRftRate)}</td>
+      <td class="highlight-col" style="text-align:right">₹${fmt(li.totalAmount)}</td>
+    </tr>
+  `).join('');
+
+  return `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:13px;color:var(--muted)">
+      <span>📅 <b style="color:var(--text)">${r.batchDate}</b></span>
+      <span>📦 <b style="color:var(--text)">${r.lineItems.length} items</b></span>
+      <span>⚖️ <b style="color:var(--text)">${fmt(r.totalWeight)} kg</b></span>
+      <span>📏 <b style="color:var(--text)">${fmt(r.totalLength)} m</b></span>
+      <span>🚛 <b style="color:var(--text)">₹${fmt(r.transport)}</b></span>
+    </div>
+
+    <div class="results-grid" style="margin-bottom:16px">
+      <div class="stat-card">
+        <div class="stat-value">${fmt(r.totalWeight)}</div>
+        <div class="stat-label">Total Weight (kg)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${fmt(r.totalLength)} m</div>
+        <div class="stat-label">Total Length (m)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">₹${fmt(r.grandTotal)}</div>
+        <div class="stat-label">Grand Total</div>
+      </div>
+    </div>
+
+    <div class="results-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left">Color</th>
+            <th style="text-align:left">Thick (mm)</th>
+            <th>Weight (kg)</th>
+            <th>Length (m)</th>
+            <th>Length (ft)</th>
+            <th>Rate (₹/kg)</th>
+            <th>Loading (₹)</th>
+            <th>Transport (₹)</th>
+            <th>RM Wt (kg/m)</th>
+            <th>RF Wt (kg/ft)</th>
+            <th>Final RF Rate</th>
+            <th>Total (₹)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows}
+          <tr class="total-row">
+            <td colspan="2"><b>TOTAL</b></td>
+            <td>${fmt(r.totalWeight)}</td>
+            <td>${fmt(r.totalLength)}</td>
+            <td>${fmt(r.totalLength * 3.28084)}</td>
+            <td>—</td>
+            <td>₹${fmt(r.lineItems.reduce((s,l) => s+l.loadingN,0))}</td>
+            <td>₹${fmt(totalTransportShare)}</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>₹${fmt(r.grandTotal)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:12px;padding:10px 14px;background:var(--bg3);border-radius:6px;font-size:11px;color:var(--muted)">
+      <b style="color:var(--text)">Formulas:</b> &nbsp;
+      RM Weight = Weight ÷ Length(m) &nbsp;|&nbsp;
+      RF Weight = Weight ÷ Length(ft) &nbsp;|&nbsp;
+      Final RF Rate = (Base + Loading + Transport Share) ÷ Length(ft)
+    </div>
+  `;
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.remove('open');
+  currentBatchKey = null;
+}
+
+function printModal() { window.print(); }
+
+function deleteBatch() {
+  if (!currentBatchKey) return;
+  if (!confirm('Delete this batch? This cannot be undone.')) return;
+  localStorage.removeItem(currentBatchKey);
+  closeModal();
+  renderBatchList();
+  showToast('🗑 Batch deleted');
+}
+
+// ═══════════════════════════════════════════════
+//  BATCH LIST
+// ═══════════════════════════════════════════════
+function renderBatchList() {
+  const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const keys = Object.keys(localStorage).filter(k => k.startsWith('coilbill_'));
+  const list = document.getElementById('batchList');
+
+  if (keys.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📦</div><p>No batches saved yet.<br>Create your first entry!</p></div>`;
+    return;
+  }
+
+  const records = keys.map(k => ({ key: k, ...JSON.parse(localStorage.getItem(k)) }))
+    .filter(r => {
+      if (!search) return true;
+      return r.batchId.toLowerCase().includes(search) ||
+             r.lineItems.some(li => (li.color||'').toLowerCase().includes(search));
+    })
+    .sort((a, b) => new Date(b.savedAt) - new Date(a.savedAt));
+
+  if (records.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>No batches match your search.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = records.map(r => `
+    <div class="batch-card" onclick="openBatch('${r.key}')">
+      <div class="batch-id-badge">${r.batchId}</div>
+      <div class="batch-meta">
+        <div class="batch-meta-date">📅 ${r.batchDate} &nbsp;·&nbsp; ${new Date(r.savedAt).toLocaleTimeString()}</div>
+        <div class="batch-meta-items">
+          ${r.lineItems.length} item${r.lineItems.length !== 1 ? 's' : ''}
+          &nbsp;·&nbsp; ${fmt(r.totalWeight)} kg
+          &nbsp;·&nbsp; ₹${fmt(r.grandTotal)}
+        </div>
+      </div>
+      <div class="batch-arrow">›</div>
+    </div>
+  `).join('');
+}
+
+function openBatch(key) {
+  const record = JSON.parse(localStorage.getItem(key));
+  showResultModal(record, key);
+}
+
+// ═══════════════════════════════════════════════
+//  CLEAR
+// ═══════════════════════════════════════════════
+function clearForm() {
+  if (lineItems.length > 0 && !confirm('Clear all entries?')) return;
+  document.getElementById('batchId').value = '';
+  document.getElementById('batchDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('transport').value = '';
+  lineItems = [];
+  addLineItem(); addLineItem(); addLineItem();
+  document.getElementById('liveSummary').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════
+function fmt(n) {
+  if (!n || isNaN(n)) return '0.00';
+  return parseFloat(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Close modal on overlay click
+document.getElementById('detailModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Transport input live preview
+document.getElementById('transport').addEventListener('input', updateLivePreview);
+</script>
+</body>
+</html>
